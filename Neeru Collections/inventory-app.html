@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neeru Collections Inventory</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #222326;
+      --muted: #666b73;
+      --line: #d8dde4;
+      --paper: #ffffff;
+      --soft: #f5f7fa;
+      --accent: #0f766e;
+      --accent-dark: #0b5f59;
+      --danger: #b42318;
+      --warning: #a16207;
+      --shadow: 0 14px 35px rgba(31, 41, 55, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 24px auto 40px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat,
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat {
+      padding: 16px;
+      min-height: 92px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      display: block;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      line-height: 1.1;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin: 0;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    form {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      color: var(--muted);
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #c4cad4;
+      border-radius: 6px;
+      color: var(--ink);
+      font: inherit;
+      min-height: 40px;
+      padding: 9px 10px;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      outline: 3px solid rgba(15, 118, 110, 0.16);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 9px 12px;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary {
+      background: #e8edf3;
+      color: #253142;
+    }
+
+    .danger {
+      background: #fee4e2;
+      color: var(--danger);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .toolbar input {
+      max-width: 320px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      border-collapse: collapse;
+      min-width: 760px;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      background: #fbfcfe;
+    }
+
+    td.number,
+    th.number {
+      text-align: right;
+    }
+
+    .tag {
+      border-radius: 999px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+
+    .ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .low {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .orders {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      .summary,
+      .layout,
+      .orders {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        position: static;
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        width: min(100% - 20px, 1180px);
+        margin-top: 12px;
+      }
+
+      header {
+        padding: 14px;
+      }
+
+      .summary {
+        gap: 10px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .toolbar input {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Neeru Collections Inventory</h1>
+  </header>
+
+  <main>
+    <section class="summary" aria-label="Business summary">
+      <div class="stat">
+        <span>Total Products</span>
+        <strong id="totalProducts">0</strong>
+      </div>
+      <div class="stat">
+        <span>Stock Value</span>
+        <strong id="stockValue">₹0</strong>
+      </div>
+      <div class="stat">
+        <span>Sales Revenue</span>
+        <strong id="salesRevenue">₹0</strong>
+      </div>
+      <div class="stat">
+        <span>Total Profit</span>
+        <strong id="totalProfit">₹0</strong>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <h2 id="productFormTitle">Add Product</h2>
+        <form id="productForm">
+          <input type="hidden" id="editingCode">
+          <label>
+            Product code
+            <input id="productCode" required placeholder="JW001">
+          </label>
+          <label>
+            Product name
+            <input id="productName" required placeholder="Kundan necklace set">
+          </label>
+          <div class="row">
+            <label>
+              Cost price
+              <input id="costPrice" type="number" min="0" step="0.01" required placeholder="Enter cost price">
+            </label>
+            <label>
+              Selling price
+              <input id="sellingPrice" type="number" min="0" step="0.01" required placeholder="Enter selling price">
+            </label>
+          </div>
+          <label>
+            Stock quantity
+            <input id="stockQuantity" type="number" min="0" step="1" required placeholder="Enter stock quantity">
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">Save Product</button>
+            <button class="secondary" type="button" id="clearProduct">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <h2 style="border:0; padding:0; background:transparent;">Products</h2>
+          <input id="searchProducts" placeholder="Search code or name">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th class="number">Cost</th>
+                <th class="number">Selling</th>
+                <th class="number">Stock</th>
+                <th class="number">Profit/Unit</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productRows"></tbody>
+          </table>
+          <div class="empty" id="productEmpty">No products added yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="orders">
+      <div class="panel">
+        <h2>Customer Order</h2>
+        <form id="orderForm">
+          <label>
+            Customer name
+            <input id="customerName" required placeholder="Customer name">
+          </label>
+          <label>
+            Product
+            <select id="orderProduct" required></select>
+          </label>
+          <label>
+            Quantity
+            <input id="orderQuantity" type="number" min="1" step="1" required value="1">
+          </label>
+          <button class="primary" type="submit">Create Order</button>
+          <div class="small" id="orderHint">Choose a product to see available stock.</div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Orders & Profit</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th class="number">Qty</th>
+                <th class="number">Revenue</th>
+                <th class="number">Profit</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orderRows"></tbody>
+          </table>
+          <div class="empty" id="orderEmpty">No customer orders yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const productForm = document.querySelector("#productForm");
+    const orderForm = document.querySelector("#orderForm");
+    const searchProducts = document.querySelector("#searchProducts");
+    const orderProduct = document.querySelector("#orderProduct");
+    const formatCurrency = new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 2
+    });
+
+    let products = JSON.parse(localStorage.getItem("neeru_products") || "[]");
+    let orders = JSON.parse(localStorage.getItem("neeru_orders") || "[]");
+
+    function saveData() {
+      localStorage.setItem("neeru_products", JSON.stringify(products));
+      localStorage.setItem("neeru_orders", JSON.stringify(orders));
+    }
+
+    function money(value) {
+      return formatCurrency.format(Number(value) || 0);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("\"", "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function productProfit(product) {
+      return Number(product.sellingPrice) - Number(product.costPrice);
+    }
+
+    function resetProductForm() {
+      productForm.reset();
+      document.querySelector("#editingCode").value = "";
+      document.querySelector("#productCode").disabled = false;
+      document.querySelector("#productFormTitle").textContent = "Add Product";
+    }
+
+    function renderSummary() {
+      const stockValue = products.reduce((sum, product) => {
+        return sum + Number(product.costPrice) * Number(product.stockQuantity);
+      }, 0);
+      const salesRevenue = orders.reduce((sum, order) => sum + Number(order.revenue), 0);
+      const totalProfit = orders.reduce((sum, order) => sum + Number(order.profit), 0);
+
+      document.querySelector("#totalProducts").textContent = products.length;
+      document.querySelector("#stockValue").textContent = money(stockValue);
+      document.querySelector("#salesRevenue").textContent = money(salesRevenue);
+      document.querySelector("#totalProfit").textContent = money(totalProfit);
+    }
+
+    function renderProducts() {
+      const rows = document.querySelector("#productRows");
+      const search = searchProducts.value.trim().toLowerCase();
+      const visibleProducts = products.filter(product => {
+        return product.code.toLowerCase().includes(search) ||
+          product.name.toLowerCase().includes(search);
+      });
+
+      rows.innerHTML = visibleProducts.map(product => {
+        const stock = Number(product.stockQuantity);
+        const statusClass = stock <= 3 ? "low" : "ok";
+        const statusText = stock <= 3 ? "Low stock" : "In stock";
+
+        return `
+          <tr>
+            <td>${escapeHtml(product.code)}</td>
+            <td>${escapeHtml(product.name)}</td>
+            <td class="number">${money(product.costPrice)}</td>
+            <td class="number">${money(product.sellingPrice)}</td>
+            <td class="number">${stock}</td>
+            <td class="number">${money(productProfit(product))}</td>
+            <td><span class="tag ${statusClass}">${statusText}</span></td>
+            <td>
+              <div class="actions">
+                <button class="secondary" type="button" data-action="edit-product" data-code="${escapeHtml(product.code)}">Edit</button>
+                <button class="danger" type="button" data-action="delete-product" data-code="${escapeHtml(product.code)}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelector("#productEmpty").style.display = visibleProducts.length ? "none" : "block";
+    }
+
+    function renderOrderOptions() {
+      const stockedProducts = products.filter(product => Number(product.stockQuantity) > 0);
+      orderProduct.innerHTML = stockedProducts.length
+        ? stockedProducts.map(product => {
+          return `<option value="${escapeHtml(product.code)}">${escapeHtml(product.code)} - ${escapeHtml(product.name)}</option>`;
+        }).join("")
+        : "<option value=\"\">No products in stock</option>";
+      updateOrderHint();
+    }
+
+    function renderOrders() {
+      const rows = document.querySelector("#orderRows");
+      rows.innerHTML = orders.map(order => `
+        <tr>
+          <td>${escapeHtml(order.date)}</td>
+          <td>${escapeHtml(order.customerName)}</td>
+          <td>${escapeHtml(order.productCode)} - ${escapeHtml(order.productName)}</td>
+          <td class="number">${order.quantity}</td>
+          <td class="number">${money(order.revenue)}</td>
+          <td class="number">${money(order.profit)}</td>
+          <td><button class="danger" type="button" data-action="delete-order" data-id="${escapeHtml(order.id)}">Delete</button></td>
+        </tr>
+      `).join("");
+
+      document.querySelector("#orderEmpty").style.display = orders.length ? "none" : "block";
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderProducts();
+      renderOrderOptions();
+      renderOrders();
+    }
+
+    function editProduct(code) {
+      const product = products.find(item => item.code === code);
+      if (!product) return;
+
+      document.querySelector("#editingCode").value = product.code;
+      document.querySelector("#productCode").value = product.code;
+      document.querySelector("#productCode").disabled = true;
+      document.querySelector("#productName").value = product.name;
+      document.querySelector("#costPrice").value = product.costPrice;
+      document.querySelector("#sellingPrice").value = product.sellingPrice;
+      document.querySelector("#stockQuantity").value = product.stockQuantity;
+      document.querySelector("#productFormTitle").textContent = "Edit Product";
+    }
+
+    function deleteProduct(code) {
+      const hasOrders = orders.some(order => order.productCode === code);
+      const message = hasOrders
+        ? "This product has orders. Delete product and keep old order history?"
+        : "Delete this product?";
+
+      if (!confirm(message)) return;
+      products = products.filter(product => product.code !== code);
+      saveData();
+      resetProductForm();
+      renderAll();
+    }
+
+    function deleteOrder(id) {
+      const order = orders.find(item => item.id === id);
+      if (!order || !confirm("Delete this order and return stock?")) return;
+
+      const product = products.find(item => item.code === order.productCode);
+      if (product) {
+        product.stockQuantity = Number(product.stockQuantity) + Number(order.quantity);
+      }
+      orders = orders.filter(item => item.id !== id);
+      saveData();
+      renderAll();
+    }
+
+    function updateOrderHint() {
+      const product = products.find(item => item.code === orderProduct.value);
+      document.querySelector("#orderHint").textContent = product
+        ? `${product.stockQuantity} available. Profit per unit: ${money(productProfit(product))}.`
+        : "Add stock before creating customer orders.";
+    }
+
+    productForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const editingCode = document.querySelector("#editingCode").value;
+      const code = document.querySelector("#productCode").value.trim().toUpperCase();
+      const name = document.querySelector("#productName").value.trim();
+      const costPrice = Number(document.querySelector("#costPrice").value);
+      const sellingPrice = Number(document.querySelector("#sellingPrice").value);
+      const stockQuantity = Number(document.querySelector("#stockQuantity").value);
+
+      if (!editingCode && products.some(product => product.code === code)) {
+        alert("Product code already exists.");
+        return;
+      }
+
+      if (sellingPrice < costPrice && !confirm("Selling price is lower than cost price. Save anyway?")) {
+        return;
+      }
+
+      const product = { code, name, costPrice, sellingPrice, stockQuantity };
+      if (editingCode) {
+        products = products.map(item => item.code === editingCode ? product : item);
+      } else {
+        products.push(product);
+      }
+
+      saveData();
+      resetProductForm();
+      renderAll();
+    });
+
+    orderForm.addEventListener("submit", event => {
+      event.preventDefault();
+
+      const product = products.find(item => item.code === orderProduct.value);
+      const quantity = Number(document.querySelector("#orderQuantity").value);
+      if (!product) {
+        alert("Please add a product with stock first.");
+        return;
+      }
+      if (quantity > Number(product.stockQuantity)) {
+        alert("Order quantity is more than available stock.");
+        return;
+      }
+
+      const revenue = Number(product.sellingPrice) * quantity;
+      const profit = productProfit(product) * quantity;
+      product.stockQuantity = Number(product.stockQuantity) - quantity;
+      orders.unshift({
+        id: String(Date.now()),
+        date: new Date().toLocaleDateString("en-IN"),
+        customerName: document.querySelector("#customerName").value.trim(),
+        productCode: product.code,
+        productName: product.name,
+        quantity,
+        revenue,
+        profit
+      });
+
+      saveData();
+      orderForm.reset();
+      document.querySelector("#orderQuantity").value = 1;
+      renderAll();
+    });
+
+    document.querySelector("#clearProduct").addEventListener("click", resetProductForm);
+    searchProducts.addEventListener("input", renderProducts);
+    orderProduct.addEventListener("change", updateOrderHint);
+    document.querySelector("#productRows").addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      if (button.dataset.action === "edit-product") {
+        editProduct(button.dataset.code);
+      }
+      if (button.dataset.action === "delete-product") {
+        deleteProduct(button.dataset.code);
+      }
+    });
+    document.querySelector("#orderRows").addEventListener("click", event => {
+      const button = event.target.closest("button[data-action='delete-order']");
+      if (button) deleteOrder(button.dataset.id);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
